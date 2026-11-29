@@ -12,7 +12,7 @@ QA 未通過時，系統會帶住 QA 失敗證據重試一次（`max_attempts = 
 
 ### 1.1 專案設定（Project Configuration）
 
-呢個表係專案設定值；Protocol 只定義流程，唔會重複呢啲值。
+呢個表係專案設定值；[`AGENTS.md`](AGENTS.md) 只定義流程，唔會重複呢啲值。
 
 | Field | Value |
 |---|---|
@@ -31,7 +31,7 @@ QA 未通過時，系統會帶住 QA 失敗證據重試一次（`max_attempts = 
 | Current milestone / phase | Phase 1 accepted 2026-11-28; see [`PROJECT_STATE.md`](PROJECT_STATE.md) |
 | Current task | No task authorised; current position is recorded in [`PROJECT_STATE.md`](PROJECT_STATE.md) |
 | Configured language | Cantonese, Traditional Chinese |
-| Documentation language policy | `README.md`: Traditional Chinese; `AGENTS.md` and `UNIVERSAL_SESSION_ALIGNMENT_PROTOCOL.md`: English |
+| Documentation language policy | `README.md`: Traditional Chinese; `AGENTS.md`: Traditional Chinese (Cantonese) |
 | Environment | Conda `ai-team`, Python 3.12.16 |
 | Preflight command | `python scripts/preflight.py` |
 | Document authority order | `AI_Engineering_Team.md` > `plans/adr-001-hybrid-architecture.md` > `plans/phase1-architecture-plan.md` |
@@ -43,7 +43,7 @@ QA 未通過時，系統會帶住 QA 失敗證據重試一次（`max_attempts = 
 
 1. Human 提供 `AGENTS.md` link 作為入口。
 2. Bootstrap 步驟、alignment 模式（Full / Continuation Alignment）同每個模式嘅最少讀取次序，只喺 [`AGENTS.md`](AGENTS.md) §2 同 §2.1 定義一次；本 README 唔重複。
-3. 本專案嘅 Project Configuration 喺上面 §1.1；Continuation Alignment 會讀 §1.1 同 [`PROJECT_STATE.md`](PROJECT_STATE.md)，其餘協定段落同任務文件只讀與任務相關嘅部分。
+3. 本專案嘅 Project Configuration 喺上面 §1.1；Continuation Alignment 會讀 §1.1 同 [`PROJECT_STATE.md`](PROJECT_STATE.md)，其餘按 [`AGENTS.md`](AGENTS.md) §2.1 只讀與任務相關嘅部分。
 4. 狀態快照只係快照，唔証明 code 或 test 可用；需要時仍要對實際 code、tests 或 run evidence 核實。
 5. 如果欄位缺失，標 `NOT CONFIGURED`；不要猜測 paths 或 project facts。
 
@@ -106,7 +106,6 @@ Layer 0–1 係起步必讀；Layer 2–4 按任務需要再讀。最低 bootstr
 | [`AGENTS.md`](AGENTS.md) | 0 | 每個 session 開始 | 全部 |
 | [`PROJECT_STATE.md`](PROJECT_STATE.md) | 1 | 開始工作前；狀態快照，非權威 | 全部 |
 | [`README.md`](README.md) §1.1 | 1 | 起步必讀（Project Configuration）；之後需要設定值時再查 | 設定表 |
-| [`UNIVERSAL_SESSION_ALIGNMENT_PROTOCOL.md`](UNIVERSAL_SESSION_ALIGNMENT_PROTOCOL.md) | 2 | 做 alignment／對齊測試，或需要授權邊界細節 | 相關章節 |
 | [`AI_Engineering_Team.md`](AI_Engineering_Team.md) | 3 | 涉及原則、治理或安全邊界；最高權威 | 相關章節 |
 | [`plans/phase1-architecture-plan.md`](plans/phase1-architecture-plan.md) | 3 | 涉及 milestone、範圍、驗收或實作 | 相關章節 |
 | [`plans/snake-spec.md`](plans/snake-spec.md) | 3 | 涉及 Snake fixture 嘅要求、criterion ID、headless mode 或 QA test plan | 全部（短文） |

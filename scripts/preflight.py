@@ -21,7 +21,6 @@ ACTIVE_DOCS = (
     "AGENTS.md",
     "README.md",
     "AI_Engineering_Team.md",
-    "UNIVERSAL_SESSION_ALIGNMENT_PROTOCOL.md",
     "plans/phase1-architecture-plan.md",
 )
 README_CONFIG_FIELDS = (
@@ -30,7 +29,7 @@ README_CONFIG_FIELDS = (
     "Configured language",
     "Preflight command",
 )
-PROTOCOL_PROJECT_VALUES = ("AI Engineering Team", "c:/AIProjects", "b78eaed")
+AGENTS_BOOTSTRAP_HEADING = "## 2. Session 開始"
 STALE_STATUS = re.compile(
     r"^\*\*Status:\*\*.*no implementation(?: has)? started",
     re.IGNORECASE | re.MULTILINE,
@@ -38,7 +37,6 @@ STALE_STATUS = re.compile(
 PASTE_INSTRUCTION = re.compile(
     r"the human will (?:paste|upload) the primary", re.IGNORECASE
 )
-PLACEHOLDER = re.compile(r"<[A-Z][A-Z0-9_]*>")
 
 
 def run(*args: str) -> subprocess.CompletedProcess[str]:
@@ -156,34 +154,6 @@ def main() -> int:
             if readme_text and field not in readme_text:
                 failures.append(f"README.md: missing Project Configuration field: {field}")
 
-    protocol = root / "UNIVERSAL_SESSION_ALIGNMENT_PROTOCOL.md"
-    if protocol.is_file():
-        try:
-            text = protocol.read_text(encoding="utf-8", errors="replace")
-        except OSError as exc:
-            failures.append(f"UNIVERSAL_SESSION_ALIGNMENT_PROTOCOL.md: cannot read: {exc}")
-            text = ""
-        part1 = text.split("## Part 1", 1)[-1].split("## Part 2", 1)[0]
-        for value in PROTOCOL_PROJECT_VALUES:
-            if value in part1:
-                failures.append(
-                    "protocol Part 1 contains project-specific values; move them to README"
-                )
-                break
-        for line in part1.splitlines():
-            if line.startswith("|") and PLACEHOLDER.search(line):
-                failures.append(
-                    "protocol Part 1 still contains an unfilled placeholder: "
-                    + line.strip()[:80]
-                )
-        if "Read `AGENTS.md` first" not in text:
-            failures.append("protocol bootstrap does not start with AGENTS.md")
-        if (
-            "Read AGENTS.md first, then follow its Mandatory Session Bootstrap"
-            not in text
-        ):
-            failures.append("protocol starter command does not start with AGENTS.md")
-
     agents = root / "AGENTS.md"
     if agents.is_file():
         try:
@@ -191,8 +161,8 @@ def main() -> int:
         except OSError as exc:
             failures.append(f"AGENTS.md: cannot read: {exc}")
             agents_text = ""
-        if agents_text and "Mandatory Session Bootstrap" not in agents_text:
-            failures.append("AGENTS.md is missing the Mandatory Session Bootstrap section")
+        if agents_text and AGENTS_BOOTSTRAP_HEADING not in agents_text:
+            failures.append("AGENTS.md is missing the session bootstrap section")
 
     print("Preflight validation (not a Git hook)")
     print(f"repo: {root}")

@@ -1,95 +1,54 @@
 # AGENTS.md
 
-Generic AI rules for any project. Project values live in the README.
+項目設定（Preflight 指令、Baseline、文件索引、語言政策）以 README 為準；衝突時以 README 為準。回覆用 Human 嘅語言。
 
-## 1. Language
+## 1. 範圍
 
-Reply in the language the Human uses. Follow the README documentation-language policy.
+- 只做 Human 已批准嘅工作。
+- 指示衝突、權限不清或無法確認 → 停低報告，唔好猜，唔好發明路徑或章節。
+- 文件或章節缺失 → 標 `UNVERIFIED`（附 `path:line`）。
 
-## 2. Mandatory Session Bootstrap
+## 2. Session 開始
 
-1. Read this file first.
-2. Find the repository root from the link the Human gave.
-3. Read the project alignment protocol in the same repository.
-4. Choose the alignment mode from §2.1 and read what that mode lists.
-5. Before any work, state which repository and `main` commit you checked, and which documents you read or skipped.
-6. Alignment is read-only and authorises nothing. A missing document is reported, never invented.
+- 確認 Repo、Branch、最新可驗證嘅 Main Commit。**讀文件唔等於授權做任何嘢。**
+- 開工前報：Repo、Branch、Main Commit、證據模式（full local／remote only／partial）、未讀文件、下一步、未授權事項、`UNVERIFIED` 項目。
+- 引用一律俾 `path:line`；冇引用就當推斷。
 
-### 2.1 Alignment modes
+### 2.1 Alignment 模式
 
-| Mode | Use when | Minimum reading |
-|---|---|---|
-| Full Alignment | First session, major architecture change, material conflict, or an untrusted state | This file, the alignment protocol, the README Project Configuration, the primary entry document in full, then the task's Layer 2 documents |
-| Continuation Alignment | Ordinary continuation, when `main` and the compact project state document are verifiable | This file → README Project Configuration → compact project state → relevant protocol sections → task documents |
+- **Full**：首次 Session、重大架構變更、出現 material conflict（任務指示、文件、程式碼現況之間互相矛盾）、或狀態不可信 → 讀 README 設定、入口文件全文、相關 Layer 2。
+- **Continuation**：僅當 **Main 同項目狀態文件兩者均可驗證** → 讀 README 設定、項目狀態文件、任務相關文件。
+- 上述條件未能同時滿足 → 用 Full；唔留灰色地帶。
 
-- Both modes verify the repository and `main` commit, and report what was read.
-- Neither mode authorises commit, push or merge.
+## 3. 角色
 
-## 3. Roles and Authority
+- **Human**：決定範圍、逐項分開授權各項操作，唯一 Merge Approver。
+- **Worker**：按批准範圍執行、跑檢查、交證據；獲 Human 批准後先 Merge。
+- **Reviewer**：只向 Human 報告發現；唔指揮 Worker、唔修改、唔批准、唔 Merge。
+- Review、QA PASS、無 Review，均唔等於批准；不得借用他人嘅批准。
 
-- **Human** — decides scope and priorities; grants document modify, code modify, test execution, commit, push and merge separately; sole Merge Approver; decides whether a review is needed.
-- **Reviewer** (optional) — reviews the pushed branch when the Human asks, and reports findings. Never directs the Worker, never approves a merge, never executes a merge.
-- **Worker** — executes the authorised work on a review branch, runs the required checks, reports evidence, and merges only after Human approval.
+## 4. Git 及權限
 
-A review is not approval. The absence of a review is not approval. No one may use another role's approval.
+- 所有修改（包括文件）走 Review Branch；由 README 指定嘅 Baseline 開；一 Branch 一 scope；唔直接改 main。
+- 修改、跑測試、Commit、Push、Merge 各自需要 Human 明確授權；模糊＝未批准；Merge 授權只覆蓋當次 Merge 本身。
+- Review 中嘅 Branch 唔改寫，用 corrective commit。
+- 刪 remote Branch 屬 Merge 授權範圍內嘅收尾動作（內容已進入 main 後執行），唔需另立授權；**本地** Branch／worktree 清理另需授權。
+- 確認 main 已包含已審核嘅改動即可刪；squash merge 下原 SHA 未必係 ancestor，superseded Branch 只要內容已入 main 即可刪。
+- 唔 force push、唔改寫共享歷史、唔 commit secrets。
 
-## 4. Workflow
+## 5. 驗證及交付
 
-1. The Human states the objective and the authorised scope.
-2. The Worker makes the change on a review branch, runs the checks, commits and pushes.
-3. The Worker reports the branch, commit SHA, checks and open items.
-4. If the Human wants a review, the Reviewer reads the pushed branch and reports findings.
-5. The Worker applies corrections the Human authorises.
-6. The Human approves the merge; the Worker merges and verifies the result.
+- Commit 前跑 README Preflight，報 PASS/FAIL 及失敗項；未 PASS 不得 Commit。
+- 文件改動查 working tree、`git diff --check`、scope、consistency；code 改動另跑 tests，報指令、exit code、pass/fail 數量。
+- 唔可以聲稱做過未做嘅工作，亦唔可以將未驗證嘅結果報成 PASS。
+- 交付＝已 push 嘅 Branch（Repo、Branch、SHA）＋ actual diff、Preflight 輸出、測試結果、未完成事項；唔好叫 Human 中轉 patch／diff／文件。
+- 每個 work package 一份最終報告；已有效嘅唔重複，除非有新證據。
 
-The review step is optional and controlled by the Human. The Human is not a channel for patches, diffs or files.
+## 6. Review（Human 要求時）
 
-## 5. Handoff and Evidence
+- 兩 pass：逐行改動 ＋ 全文件一致性（過時事實、矛盾、失效引用）。
+- Out-of-scope 發現只報告，未經批准不得修。
 
-- The handoff is the pushed remote branch: repository, branch and commit SHA.
-- Evidence is the actual diff, the preflight output, the test results and the open items — never a summary alone.
-- No one claims work they did not do.
-- Never ask the Human to relay patches, diffs or repository files.
+## 7. 效率
 
-## 6. Authorization
-
-- Document modify, code modify, test execution, commit, push and merge are separate grants. Ambiguous approval counts as no approval.
-- Merge only with explicit Human approval, and that approval covers that merge only.
-- Never edit a protected branch directly, force-push, or rewrite shared history.
-- Never commit secrets.
-
-## 7. Development Workflow
-
-### 1. Change classes
-
-| Class | Review branch | Commit / push | Merge |
-|---|---|---|---|
-| Documentation | Required | Explicit Human grant | Human approval only |
-| Code / milestone | Required | Explicit Human grant | Human approval only |
-
-### 2. Branch and cleanup
-
-1. Branch from the baseline named by the README. One branch covers one scope.
-2. Do not rewrite a branch that is under review; add a corrective commit.
-3. After merge, verify `main` contains the reviewed commit, then delete the remote branch. A superseded branch may be deleted once its content is in `main`; the original SHA need not be an ancestor.
-4. Delete references only — never commits or history. Local branch and worktree cleanup needs its own grant.
-
-### 3. Preflight
-
-Run the README preflight command before commit. It must report PASS or FAIL and name any failure. Documentation changes check the working tree, `git diff --check`, scope and consistency; code changes also run the tests and report the command, exit code and pass/fail count.
-
-### 4. Evidence and review
-
-Evidence follows §5. When a review is requested it has two passes: a line-by-line change review, and a whole-document consistency review covering stale facts, contradictions and broken references. Out-of-scope findings are reported, not fixed without approval. A review never replaces QA, evidence or Human approval.
-
-### 5. Reporting
-
-One final report per work package: PASS/FAIL, branch, commit, changed files, evidence and open items. Do not re-issue a valid report.
-
-### 6. Efficiency
-
-Do not re-read unchanged documents, re-paste the same diff, or create duplicate branches. Do not repeat a report without new evidence. Tooling problems are not engine defects.
-
-## 8. Document Roles
-
-The README owns the document index and reading order. Do not duplicate the project document list here.
+- 唔重讀未改文件、唔重貼同一 diff、唔開重複 Branch；tooling 問題唔算 engine defect。

@@ -12,20 +12,6 @@ import pytest
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = REPO_ROOT / "scripts" / "preflight.py"
 
-PROTOCOL = """# Protocol
-
-## Part 1 — Project Configuration Schema
-
-| Field | Purpose |
-|---|---|
-| Project name | Human-readable identity |
-
-## Part 2 — Universal Protocol
-
-Read `AGENTS.md` first.
-Read AGENTS.md first, then follow its Mandatory Session Bootstrap.
-"""
-
 README_DOC = """# README
 
 ## Project Configuration
@@ -38,10 +24,9 @@ README_DOC = """# README
 """
 
 DEFAULT_DOCS = {
-    "AGENTS.md": "# AGENTS\n\n## Mandatory Session Bootstrap\n",
+    "AGENTS.md": "# AGENTS\n\n## 2. Session 開始\n",
     "README.md": README_DOC,
     "AI_Engineering_Team.md": "# Charter\n",
-    "UNIVERSAL_SESSION_ALIGNMENT_PROTOCOL.md": PROTOCOL,
     "plans/phase1-architecture-plan.md": "# Plan\n",
 }
 
@@ -176,39 +161,13 @@ def test_stale_status_header_fails(tmp_path: Path) -> None:
     assert "README.md: stale Status header" in result.stdout
 
 
-def test_missing_bootstrap_entry_fails(tmp_path: Path) -> None:
-    docs = dict(DEFAULT_DOCS)
-    docs["UNIVERSAL_SESSION_ALIGNMENT_PROTOCOL.md"] = PROTOCOL.replace(
-        "Read `AGENTS.md` first.\n", ""
-    ).replace(
-        "Read AGENTS.md first, then follow its Mandatory Session Bootstrap.\n", ""
-    )
-    repo = _make_repo(tmp_path, docs=docs)
-    result = _run(repo)
-    assert result.returncode == 1
-    assert "bootstrap does not start with AGENTS.md" in result.stdout
-    assert "starter command does not start with AGENTS.md" in result.stdout
-
-
 def test_missing_agents_bootstrap_section_fails(tmp_path: Path) -> None:
     docs = dict(DEFAULT_DOCS)
     docs["AGENTS.md"] = "# AGENTS\n"
     repo = _make_repo(tmp_path, docs=docs)
     result = _run(repo)
     assert result.returncode == 1
-    assert "missing the Mandatory Session Bootstrap" in result.stdout
-
-
-def test_unfilled_part1_placeholder_fails(tmp_path: Path) -> None:
-    docs = dict(DEFAULT_DOCS)
-    docs["UNIVERSAL_SESSION_ALIGNMENT_PROTOCOL.md"] = PROTOCOL.replace(
-        "| Project name | Human-readable identity |",
-        "| Project name | `<PROJECT_NAME>` |",
-    )
-    repo = _make_repo(tmp_path, docs=docs)
-    result = _run(repo)
-    assert result.returncode == 1
-    assert "unfilled placeholder" in result.stdout
+    assert "missing the session bootstrap section" in result.stdout
 
 
 def test_historical_quote_is_not_a_false_positive(tmp_path: Path) -> None:
@@ -248,15 +207,3 @@ def test_missing_readme_project_configuration_fails(tmp_path: Path) -> None:
     result = _run(repo)
     assert result.returncode == 1
     assert "missing Project Configuration field" in result.stdout
-
-
-def test_protocol_part1_project_values_fail(tmp_path: Path) -> None:
-    docs = dict(DEFAULT_DOCS)
-    docs["UNIVERSAL_SESSION_ALIGNMENT_PROTOCOL.md"] = PROTOCOL.replace(
-        "| Project name | Human-readable identity |",
-        "| Project name | AI Engineering Team |",
-    )
-    repo = _make_repo(tmp_path, docs=docs)
-    result = _run(repo)
-    assert result.returncode == 1
-    assert "protocol Part 1 contains project-specific values" in result.stdout
